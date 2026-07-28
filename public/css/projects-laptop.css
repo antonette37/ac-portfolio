@@ -1,0 +1,368 @@
+/* Featured Work laptops — open/close adapted from
+   Carlin Scuderi “Laptop open/close” (CodePen dyGMvrq, MIT) */
+
+.project-grid {
+  display: grid;
+  gap: 3rem 2.5rem;
+  padding: 1rem 0 2rem;
+  align-items: end;
+  justify-items: center;
+}
+
+@media (min-width: 800px) {
+  .project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .project-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    width: min(100%, 34rem);
+  }
+}
+
+@media (min-width: 1100px) {
+  .project-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .project-card:last-child:nth-child(odd) {
+    grid-column: auto;
+    width: 100%;
+  }
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+  cursor: none;
+}
+
+.project-card.is-hidden {
+  display: none;
+}
+
+.project-card.is-launching .laptop {
+  opacity: 0;
+  transform: scale(1.06) translateY(-10px);
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.laptop-hint {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-label, rgba(255, 255, 255, 0.35));
+  transition: color 0.3s;
+  text-align: center;
+}
+
+.project-card:hover .laptop-hint,
+.project-card:focus-within .laptop-hint {
+  color: var(--purple-light);
+}
+
+/* —— Laptop shell (CodePen structure) —— */
+.laptop {
+  --laptop-screen-width: 88%;
+  --laptop-bezel: 12px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 34rem;
+  min-width: 0;
+  margin: 0 auto;
+  cursor: none;
+}
+
+.laptop-top {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+  perspective-origin: 50% 100%;
+  perspective: 2000px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.laptop__lid {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: 0 auto;
+  background: linear-gradient(3deg, #3a3a42 0%, #2a2a30 50%, #1a1a1e 100%);
+  height: 10px;
+  width: var(--laptop-screen-width);
+  border-radius: 15px 15px 0 0;
+  border-bottom: none;
+  transform: rotateX(-90deg);
+  transition: all 10ms;
+  z-index: 1;
+  perspective: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Closed by default on cards */
+.project-card .laptop__lid {
+  border-bottom: 1px solid #111114;
+  transform: rotateX(0);
+  transition: all 250ms;
+  transition-delay: 150ms;
+}
+
+.project-card:hover .laptop__lid,
+.project-card:focus-within .laptop__lid {
+  border-bottom: none;
+  transform: rotateX(-90deg);
+  transition: all 10ms;
+  transition-delay: 0ms;
+}
+
+.laptop__screen {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  width: var(--laptop-screen-width);
+  aspect-ratio: 16 / 10;
+  height: auto;
+  min-width: 0;
+  margin: 0 auto;
+  background-color: #0b0b10;
+  border: var(--laptop-bezel) solid #1a1a1e;
+  border-radius: 15px 15px 0 0;
+  box-sizing: border-box;
+  transform-origin: center bottom;
+  transform: rotateX(0deg);
+  transform-style: preserve-3d;
+  transition: transform 250ms ease-out;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Closed by default */
+.project-card .laptop__screen {
+  transform: rotateX(-90deg);
+}
+
+.project-card:hover .laptop__screen,
+.project-card:focus-within .laptop__screen {
+  transform: rotateX(0deg);
+}
+
+.laptop__base {
+  position: relative;
+  background: linear-gradient(3deg, #3a3a42 0%, #2a2a30 50%, #1a1a1e 100%);
+  width: 100%;
+  height: 30px;
+  border-radius: 0 0 15px 15px;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.laptop__base::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(150px, 42%);
+  height: 15px;
+  background: linear-gradient(180deg, #52525b, #3f3f46);
+  border-radius: 0 0 15px 15px;
+  z-index: 10;
+}
+
+.laptop__base::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+  width: 95%;
+  margin: 0 auto;
+  height: 0;
+  box-shadow: 0 0 10px 5px rgba(0, 0, 0, 0.55);
+  border-radius: 15px;
+  z-index: -1;
+}
+
+/* Screen project content */
+.screen-ui {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  overflow: hidden;
+}
+
+.screen-ui.has-video {
+  background: #050507;
+}
+
+.screen-ui.has-video .browser-chrome,
+.screen-ui.has-video .screen-body {
+  display: none;
+}
+
+.screen-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  background: #050507;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.art-voucher {
+  background:
+    linear-gradient(160deg, rgba(52, 211, 153, 0.45), transparent 50%),
+    linear-gradient(225deg, #064e3b, #070709 70%);
+}
+
+.art-alumni {
+  background:
+    linear-gradient(160deg, rgba(124, 58, 237, 0.55), transparent 50%),
+    linear-gradient(225deg, #1e1b4b, #070709 70%);
+}
+
+.art-delivery {
+  background:
+    linear-gradient(160deg, rgba(251, 146, 60, 0.45), transparent 50%),
+    linear-gradient(225deg, #7c2d12, #070709 70%);
+}
+
+.browser-chrome {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.75rem;
+  background: rgba(0, 0, 0, 0.45);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+
+.browser-chrome > span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #52525b;
+}
+
+.browser-chrome > span:nth-child(1) { background: #ef4444; }
+.browser-chrome > span:nth-child(2) { background: #eab308; }
+.browser-chrome > span:nth-child(3) { background: #22c55e; }
+
+.browser-url {
+  flex: 1;
+  margin-left: 0.45rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.screen-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  padding: 1.15rem 1.25rem 1.35rem;
+  background: linear-gradient(180deg, transparent 15%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+.screen-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--purple-light);
+}
+
+.screen-body h3 {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.4vw, 1.45rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: #fff;
+}
+
+.screen-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.screen-tags span {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.project-card:focus-visible {
+  outline: 2px solid var(--purple-light);
+  outline-offset: 8px;
+  border-radius: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .laptop__lid,
+  .laptop__screen {
+    transition: none !important;
+    transition-delay: 0ms !important;
+  }
+
+  .project-card .laptop__screen {
+    transform: rotateX(0deg);
+  }
+
+  .project-card .laptop__lid {
+    transform: rotateX(-90deg);
+    border-bottom: none;
+  }
+}
+
+@media (hover: none) {
+  .project-card:focus-within .laptop__screen {
+    transform: rotateX(0deg);
+  }
+
+  .project-card:focus-within .laptop__lid {
+    border-bottom: none;
+    transform: rotateX(-90deg);
+    transition: all 10ms;
+    transition-delay: 0ms;
+  }
+}
